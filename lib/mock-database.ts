@@ -14,12 +14,12 @@ export interface User {
 }
 
 export interface StudentProgress {
-  oddserId: string
-  oddsourseId: string
-  oddsompletedLessons: string[]
-  oddsurrentLesson: string
+  userId: string
+  courseId: string
+  completedLessons: string[]
+  currentLesson: string
   progress: number
-  oddstartedAt: Date
+  startedAt: Date
   lastAccessedAt: Date
 }
 
@@ -171,21 +171,21 @@ const studentData: StudentData[] = [
     achievements: ["First Blood", "Quiz Master", "7-Day Streak"],
     courseProgress: {
       "course-1": {
-        oddserId: "student-1",
-        oddsourseId: "course-1",
-        oddsompletedLessons: ["lesson-1-1", "lesson-1-2", "lesson-1-3"],
-        oddsurrentLesson: "lesson-1-4",
+        userId: "student-1",
+        courseId: "course-1",
+        completedLessons: ["lesson-1-1", "lesson-1-2", "lesson-1-3"],
+        currentLesson: "lesson-1-4",
         progress: 50,
-        oddstartedAt: new Date("2024-01-20"),
+        startedAt: new Date("2024-01-20"),
         lastAccessedAt: new Date(),
       },
       "course-2": {
-        oddserId: "student-1",
-        oddsourseId: "course-2",
-        oddsompletedLessons: ["lesson-2-1"],
-        oddsurrentLesson: "lesson-2-2",
+        userId: "student-1",
+        courseId: "course-2",
+        completedLessons: ["lesson-2-1"],
+        currentLesson: "lesson-2-2",
         progress: 33,
-        oddstartedAt: new Date("2024-02-15"),
+        startedAt: new Date("2024-02-15"),
         lastAccessedAt: new Date(),
       },
     },
@@ -206,21 +206,21 @@ const studentData: StudentData[] = [
     achievements: ["First Blood", "Early Bird"],
     courseProgress: {
       "course-1": {
-        oddserId: "student-2",
-        oddsourseId: "course-1",
-        oddsompletedLessons: ["lesson-1-1"],
-        oddsurrentLesson: "lesson-1-2",
+        userId: "student-2",
+        courseId: "course-1",
+        completedLessons: ["lesson-1-1"],
+        currentLesson: "lesson-1-2",
         progress: 17,
-        oddstartedAt: new Date("2024-01-25"),
+        startedAt: new Date("2024-01-25"),
         lastAccessedAt: new Date(),
       },
       "course-3": {
-        oddserId: "student-2",
-        oddsourseId: "course-3",
-        oddsompletedLessons: ["lesson-3-1"],
-        oddsurrentLesson: "lesson-3-2",
+        userId: "student-2",
+        courseId: "course-3",
+        completedLessons: ["lesson-3-1"],
+        currentLesson: "lesson-3-2",
         progress: 14,
-        oddstartedAt: new Date("2024-02-20"),
+        startedAt: new Date("2024-02-20"),
         lastAccessedAt: new Date(),
       },
     },
@@ -241,30 +241,30 @@ const studentData: StudentData[] = [
     achievements: ["First Blood", "Quiz Master", "30-Day Streak", "Course Completer", "Speed Demon"],
     courseProgress: {
       "course-1": {
-        oddserId: "student-3",
-        oddsourseId: "course-1",
-        oddsompletedLessons: ["lesson-1-1", "lesson-1-2", "lesson-1-3"],
-        oddsurrentLesson: "lesson-1-4",
+        userId: "student-3",
+        courseId: "course-1",
+        completedLessons: ["lesson-1-1", "lesson-1-2", "lesson-1-3"],
+        currentLesson: "lesson-1-4",
         progress: 50,
-        oddstartedAt: new Date("2024-01-10"),
+        startedAt: new Date("2024-01-10"),
         lastAccessedAt: new Date(),
       },
       "course-3": {
-        oddserId: "student-3",
-        oddsourseId: "course-3",
-        oddsompletedLessons: ["lesson-3-1", "lesson-3-2"],
-        oddsurrentLesson: "",
+        userId: "student-3",
+        courseId: "course-3",
+        completedLessons: ["lesson-3-1", "lesson-3-2"],
+        currentLesson: "",
         progress: 100,
-        oddstartedAt: new Date("2024-02-01"),
+        startedAt: new Date("2024-02-01"),
         lastAccessedAt: new Date(),
       },
       "course-5": {
-        oddserId: "student-3",
-        oddsourseId: "course-5",
-        oddsompletedLessons: ["lesson-5-1"],
-        oddsurrentLesson: "lesson-5-2",
+        userId: "student-3",
+        courseId: "course-5",
+        completedLessons: ["lesson-5-1"],
+        currentLesson: "lesson-5-2",
         progress: 50,
-        oddstartedAt: new Date("2024-03-05"),
+        startedAt: new Date("2024-03-05"),
         lastAccessedAt: new Date(),
       },
     },
@@ -1464,12 +1464,12 @@ export function enrollInCourse(userId: string, courseId: string): boolean {
   if (student.enrolledCourses.includes(courseId)) return false
   student.enrolledCourses.push(courseId)
   student.courseProgress[courseId] = {
-    oddserId: userId,
-    oddsourseId: courseId,
-    oddsompletedLessons: [],
-    oddsurrentLesson: courses.find((c) => c.id === courseId)?.lessons[0]?.id || "",
+    userId: userId,
+    courseId: courseId,
+    completedLessons: [],
+    currentLesson: courses.find((c) => c.id === courseId)?.lessons[0]?.id || "",
     progress: 0,
-    oddstartedAt: new Date(),
+    startedAt: new Date(),
     lastAccessedAt: new Date(),
   }
   return true
@@ -1489,18 +1489,18 @@ export function completeLessonForStudent(userId: string, courseId: string, lesso
   const progress = student.courseProgress[courseId]
   if (!progress) return { xpEarned: 0 }
 
-  if (!progress.oddsompletedLessons.includes(lessonId)) {
-    progress.oddsompletedLessons.push(lessonId)
+  if (!progress.completedLessons.includes(lessonId)) {
+    progress.completedLessons.push(lessonId)
     const lesson = course.lessons.find((l) => l.id === lessonId)
     const xpEarned = lesson?.xpReward || 0
     student.xp += xpEarned
-    progress.progress = Math.round((progress.oddsompletedLessons.length / course.lessons.length) * 100)
+    progress.progress = Math.round((progress.completedLessons.length / course.lessons.length) * 100)
     progress.lastAccessedAt = new Date()
 
     // Find next lesson
     const currentIndex = course.lessons.findIndex((l) => l.id === lessonId)
     if (currentIndex < course.lessons.length - 1) {
-      progress.oddsurrentLesson = course.lessons[currentIndex + 1].id
+      progress.currentLesson = course.lessons[currentIndex + 1].id
     }
 
     return { xpEarned }

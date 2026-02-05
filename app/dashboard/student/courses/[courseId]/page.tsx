@@ -44,8 +44,8 @@ export default function CourseDetailPage({ params }: { params: Promise<{ courseI
           setIsEnrolled(studentData.enrolledCourses.includes(resolvedParams.courseId))
           const progress = studentData.courseProgress[resolvedParams.courseId]
           if (progress) {
-            setCompletedLessons(progress.oddsompletedLessons)
-            const current = courseData.lessons.find((l) => l.id === progress.oddsurrentLesson)
+            setCompletedLessons(progress.completedLessons)
+            const current = courseData.lessons.find((l) => l.id === progress.currentLesson)
             if (current) setCurrentLesson(current)
           }
         }
